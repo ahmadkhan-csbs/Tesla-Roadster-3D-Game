@@ -1811,11 +1811,25 @@
             if (code === 'Space') keys.jump = false;
         });
 
+        function releaseControls() {
+            for (const action of Object.keys(keys)) keys[action] = false;
+        }
+        window.addEventListener('blur', releaseControls);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) releaseControls();
+        });
+
         function bindTouchButton(id, onDown, onUp) {
             const el = document.getElementById(id);
             if (!el) return;
             el.addEventListener('touchstart', (e) => { e.preventDefault(); onDown(); });
             el.addEventListener('touchend', (e) => { e.preventDefault(); if (onUp) onUp(); });
+            if (onUp) {
+                el.addEventListener('touchcancel', onUp);
+                el.addEventListener('mouseleave', (e) => {
+                    if (e.buttons & 1) onUp();
+                });
+            }
             el.addEventListener('mousedown', (e) => { e.preventDefault(); onDown(); });
             el.addEventListener('mouseup', (e) => { e.preventDefault(); if (onUp) onUp(); });
         }
