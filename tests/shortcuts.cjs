@@ -11,7 +11,7 @@ const ctx = {
     isDraggingPhoto: true,
     togglePhotoStudio() { ctx.state.photoMode = !ctx.state.photoMode; }
 };
-const start = html.indexOf("window.addEventListener('keydown'");
+const start = html.indexOf("const heldDrivingKeys");
 vm.runInNewContext(html.slice(start, html.indexOf('function bindTouchButton', start)), ctx);
 function press(code, opts = {}) {
     handlers.keydown({code, target: {}, preventDefault() {}, ...opts});
@@ -36,3 +36,16 @@ press('Space');
 assert(ctx.keys.jump);
 handlers.keyup({code:'Space'});
 assert(!ctx.keys.jump);
+
+for (const [a, b, action] of [['KeyW', 'ArrowUp', 'up'], ['KeyA', 'ArrowLeft', 'left'], ['ShiftLeft', 'ShiftRight', 'boost']]) {
+    press(a);
+    press(b);
+    handlers.keyup({code: b});
+    assert.equal(ctx.keys[action], true);
+    handlers.keyup({code: a});
+    assert.equal(ctx.keys[action], false);
+    press(a);
+    handlers.blur();
+    handlers.keyup({code: b});
+    assert.equal(ctx.keys[action], false);
+}
