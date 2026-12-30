@@ -1631,7 +1631,11 @@
             }
         }
 
+        let dragCountdown = 0;
         function startDragStripCountdown() {
+            const countdown = ++dragCountdown;
+            const stillStaging = () => countdown === dragCountdown && state.running &&
+                state.gameMode === 'drag' && state.dragState === 'staging';
             state.speedMPH = 0;
             state.x = 0;
             state.y = 0;
@@ -1653,11 +1657,11 @@
 
             audio.speakGrok("Staging complete. Hold Shift and launch on Green!", true);
 
-            setTimeout(() => { if (state.gameMode === 'drag') { a1.className = 'w-4 h-4 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24]'; audio.playBurstEffect('treeBeep'); } }, 800);
-            setTimeout(() => { if (state.gameMode === 'drag') { a2.className = 'w-4 h-4 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24]'; audio.playBurstEffect('treeBeep'); } }, 1400);
-            setTimeout(() => { if (state.gameMode === 'drag') { a3.className = 'w-4 h-4 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24]'; audio.playBurstEffect('treeBeep'); } }, 2000);
+            setTimeout(() => { if (stillStaging()) { a1.className = 'w-4 h-4 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24]'; audio.playBurstEffect('treeBeep'); } }, 800);
+            setTimeout(() => { if (stillStaging()) { a2.className = 'w-4 h-4 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24]'; audio.playBurstEffect('treeBeep'); } }, 1400);
+            setTimeout(() => { if (stillStaging()) { a3.className = 'w-4 h-4 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24]'; audio.playBurstEffect('treeBeep'); } }, 2000);
             setTimeout(() => {
-                if (state.gameMode === 'drag') {
+                if (stillStaging()) {
                     gr.className = 'w-5 h-5 rounded-full bg-emerald-400 shadow-[0_0_18px_#34d399]';
                     audio.playBurstEffect('treeGo');
                     state.dragState = 'green';
