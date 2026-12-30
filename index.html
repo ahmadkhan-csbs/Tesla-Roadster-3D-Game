@@ -1718,6 +1718,7 @@
 
         function togglePhotoStudio() {
             if (!state.running) return;
+            releaseControls();
             state.photoMode = !state.photoMode;
             if (state.photoMode) {
                 photoModal.classList.remove('hidden');
@@ -1776,7 +1777,14 @@
          * 10. KEYBOARD & TOUCH INPUT LISTENERS
          ********************************************************************/
         window.addEventListener('keydown', (e) => {
+            if (!state.running || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
             const code = e.code;
+            if (state.photoMode) {
+                if (!e.repeat && (code === 'Escape' || code === 'KeyP')) togglePhotoStudio();
+                return;
+            }
+            if (e.target.matches?.('input, textarea, select, [contenteditable="true"]')) return;
+            if (code === 'Space' && e.target.closest?.('button, a')) return;
             if (code === 'KeyW' || code === 'ArrowUp') keys.up = true;
             if (code === 'KeyS' || code === 'ArrowDown') keys.down = true;
             if (code === 'KeyA' || code === 'ArrowLeft') keys.left = true;
@@ -1792,6 +1800,7 @@
                 e.preventDefault();
                 keys.jump = true;
             }
+            if (e.repeat) return;
             if (code === 'KeyF') triggerDemoMidAirFlip('combo');
             if (code === 'KeyQ') triggerDemoMidAirFlip('barrelLeft');
             if (code === 'KeyE') triggerDemoMidAirFlip('barrelRight');
@@ -1816,6 +1825,8 @@
         });
 
         function releaseControls() {
+            isDraggingPhoto = false;
+            state.slowMo = false;
             for (const action of Object.keys(keys)) keys[action] = false;
         }
         window.addEventListener('blur', releaseControls);
