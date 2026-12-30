@@ -347,8 +347,8 @@
             <!-- Mobile / Tablet On-Screen Touch Controls -->
             <div class="flex xl:hidden w-full justify-between items-center gap-2 pointer-events-auto mb-1">
                 <div class="flex gap-1.5">
-                    <button id="touch-left" class="touch-btn w-12 h-12 rounded-xl flex items-center justify-center text-cyan-300 text-lg"><i class="fa-solid fa-caret-left"></i></button>
-                    <button id="touch-right" class="touch-btn w-12 h-12 rounded-xl flex items-center justify-center text-cyan-300 text-lg"><i class="fa-solid fa-caret-right"></i></button>
+                    <button id="touch-left" aria-label="Steer left" class="touch-btn w-12 h-12 rounded-xl flex items-center justify-center text-cyan-300 text-lg"><i class="fa-solid fa-caret-left"></i></button>
+                    <button id="touch-right" aria-label="Steer right" class="touch-btn w-12 h-12 rounded-xl flex items-center justify-center text-cyan-300 text-lg"><i class="fa-solid fa-caret-right"></i></button>
                     <button id="touch-slomo" class="touch-btn px-2.5 h-12 rounded-xl flex flex-col items-center justify-center text-purple-300 border-purple-400/50">
                         <i class="fa-solid fa-hourglass-half text-xs"></i>
                         <span class="font-orbitron text-[8px] font-bold mt-0.5">SLO-MO</span>
@@ -1862,8 +1862,34 @@
                     if (e.buttons & 1) onUp();
                 });
             }
-            el.addEventListener('mousedown', (e) => { e.preventDefault(); onDown(); });
-            el.addEventListener('mouseup', (e) => { e.preventDefault(); if (onUp) onUp(); });
+            let heldCode = null;
+            const releaseKey = () => {
+                if (heldCode && onUp) onUp();
+                heldCode = null;
+            };
+            el.addEventListener('keydown', (event) => {
+                if (!['Enter', 'Space'].includes(event.code) || event.altKey || event.ctrlKey || event.metaKey) return;
+                event.preventDefault();
+                if (event.repeat || heldCode) return;
+                heldCode = event.code;
+                onDown();
+            });
+            el.addEventListener('keyup', (event) => {
+                if (event.code !== heldCode) return;
+                event.preventDefault();
+                event.stopPropagation();
+                releaseKey();
+            });
+            el.addEventListener('blur', releaseKey);
+            window.addEventListener('blur', releaseKey);
+            el.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                e.preventDefault();
+                onDown();
+            });
+            el.addEventListener('mouseup', (e) => {
+                if (e.button === 0 && onUp) onUp();
+            });
         }
 
         bindTouchButton('touch-left', () => keys.left = true, () => keys.left = false);
