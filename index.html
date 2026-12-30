@@ -440,7 +440,7 @@
 
         <div class="hud-panel mx-auto px-5 py-2.5 rounded-2xl flex items-center gap-6 pointer-events-auto">
             <div class="flex items-center gap-2 text-xs font-orbitron">
-                <span class="text-slate-400">ZOOM FOV:</span>
+                <label class="text-slate-400" for="photo-fov-slider">ZOOM FOV:</label>
                 <input id="photo-fov-slider" type="range" min="25" max="95" value="55" class="accent-cyan-400 cursor-pointer">
             </div>
             <div class="text-xs text-slate-400 font-orbitron">
@@ -1721,6 +1721,7 @@
             releaseControls();
             state.photoMode = !state.photoMode;
             if (state.photoMode) {
+                setPhotoFov(camera.fov);
                 photoModal.classList.remove('hidden');
                 photoModal.classList.add('flex');
                 mainHudWrapper.classList.add('opacity-0');
@@ -1734,6 +1735,7 @@
 
         window.addEventListener('mousedown', (e) => {
             if (state.photoMode) {
+                if (e.button !== 0 || e.target.closest?.('input, button, label')) return;
                 isDraggingPhoto = true;
                 prevMouse = { x: e.clientX, y: e.clientY };
             } else if (e.button === 2 && state.running) {
@@ -1755,10 +1757,18 @@
         });
         window.addEventListener('contextmenu', e => e.preventDefault());
 
-        document.getElementById('photo-fov-slider').addEventListener('input', (e) => {
-            camera.fov = parseFloat(e.target.value);
+        const photoFov = document.getElementById('photo-fov-slider');
+        function setPhotoFov(value) {
+            photoFov.value = String(value);
+            camera.fov = photoFov.valueAsNumber;
             camera.updateProjectionMatrix();
-        });
+        }
+        photoFov.addEventListener('input', () => setPhotoFov(photoFov.valueAsNumber));
+        window.addEventListener('wheel', event => {
+            if (!state.photoMode || event.ctrlKey || event.metaKey || !event.deltaY) return;
+            event.preventDefault();
+            setPhotoFov(camera.fov + Math.sign(event.deltaY) * 2);
+        }, { passive: false });
 
         document.getElementById('btn-capture-png').addEventListener('click', () => {
             if (composer) composer.render();
