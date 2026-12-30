@@ -1786,6 +1786,7 @@
         /********************************************************************
          * 10. KEYBOARD & TOUCH INPUT LISTENERS
          ********************************************************************/
+        const heldDrivingKeys = new Set();
         window.addEventListener('keydown', (e) => {
             if (!state.running || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
             const code = e.code;
@@ -1795,6 +1796,7 @@
             }
             if (e.target.matches?.('input, textarea, select, [contenteditable="true"]')) return;
             if (code === 'Space' && e.target.closest?.('button, a')) return;
+            heldDrivingKeys.add(code);
             if (code === 'KeyW' || code === 'ArrowUp') keys.up = true;
             if (code === 'KeyS' || code === 'ArrowDown') keys.down = true;
             if (code === 'KeyA' || code === 'ArrowLeft') keys.left = true;
@@ -1826,15 +1828,20 @@
 
         window.addEventListener('keyup', (e) => {
             const code = e.code;
-            if (code === 'KeyW' || code === 'ArrowUp') keys.up = false;
-            if (code === 'KeyS' || code === 'ArrowDown') keys.down = false;
-            if (code === 'KeyA' || code === 'ArrowLeft') keys.left = false;
-            if (code === 'KeyD' || code === 'ArrowRight') keys.right = false;
-            if (code === 'ShiftLeft' || code === 'ShiftRight') keys.boost = false;
+            heldDrivingKeys.delete(code);
+            const pairs = {
+                up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'],
+                left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
+                boost: ['ShiftLeft', 'ShiftRight']
+            };
+            for (const [action, codes] of Object.entries(pairs)) {
+                if (codes.includes(code)) keys[action] = codes.some(key => heldDrivingKeys.has(key));
+            }
             if (code === 'Space') keys.jump = false;
         });
 
         function releaseControls() {
+            heldDrivingKeys.clear();
             isDraggingPhoto = false;
             state.slowMo = false;
             for (const action of Object.keys(keys)) keys[action] = false;
