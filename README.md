@@ -13,7 +13,8 @@ A fan-made Three.js driving game with four cameras, mid-air stunts and changing 
 | Accelerate, brake and steer | WASD or arrow keys |
 | Boost or jump | Shift or Space |
 | Flip or roll | F, Q, E |
-| Toggle slow motion | X |
+| Toggle slow motion | X or the on-screen slow motion button |
+| Use slow motion temporarily | Hold the right mouse button |
 | Change camera or open photo mode | C or P |
 | Change environment or weather | N or V |
 | Toggle sound | M |
