@@ -1733,12 +1733,19 @@
             }
         }
 
+        let slowMoToggled = false;
+        let slowMoHeld = false;
+        function toggleSlowMo() {
+            slowMoToggled = !slowMoToggled;
+            state.slowMo = slowMoToggled || slowMoHeld;
+        }
         window.addEventListener('mousedown', (e) => {
             if (state.photoMode) {
                 if (e.button !== 0 || e.target.closest?.('input, button, label')) return;
                 isDraggingPhoto = true;
                 prevMouse = { x: e.clientX, y: e.clientY };
             } else if (e.button === 2 && state.running) {
+                slowMoHeld = true;
                 state.slowMo = true;
             }
         });
@@ -1751,9 +1758,12 @@
                 prevMouse = { x: e.clientX, y: e.clientY };
             }
         });
-        window.addEventListener('mouseup', () => {
-            isDraggingPhoto = false;
-            state.slowMo = false;
+        window.addEventListener('mouseup', (e) => {
+            if (e.button === 0) isDraggingPhoto = false;
+            if (e.button === 2) {
+                slowMoHeld = false;
+                state.slowMo = slowMoToggled;
+            }
         });
         window.addEventListener('contextmenu', e => e.preventDefault());
 
@@ -1816,7 +1826,7 @@
             if (code === 'KeyF') triggerDemoMidAirFlip('combo');
             if (code === 'KeyQ') triggerDemoMidAirFlip('barrelLeft');
             if (code === 'KeyE') triggerDemoMidAirFlip('barrelRight');
-            if (code === 'KeyX') state.slowMo = !state.slowMo;
+            if (code === 'KeyX') toggleSlowMo();
             if (code === 'KeyC') state.cameraMode = (state.cameraMode + 1) % 4;
             if (code === 'KeyB') triggerStarshipOrbitalLaunch();
             if (code === 'KeyT') toggleFSDMode();
@@ -1842,6 +1852,7 @@
 
         function releaseControls() {
             heldDrivingKeys.clear();
+            slowMoToggled = slowMoHeld = false;
             isDraggingPhoto = false;
             state.slowMo = false;
             for (const action of Object.keys(keys)) keys[action] = false;
@@ -1895,7 +1906,7 @@
         bindTouchButton('touch-left', () => keys.left = true, () => keys.left = false);
         bindTouchButton('touch-right', () => keys.right = true, () => keys.right = false);
         bindTouchButton('touch-jump', () => keys.jump = true, () => keys.jump = false);
-        bindTouchButton('touch-slomo', () => state.slowMo = !state.slowMo);
+        bindTouchButton('touch-slomo', toggleSlowMo);
         bindTouchButton('touch-boost', () => {
             if (!keys.boost && state.copvPSI > 250) {
                 spawnSonicShockwave(state.plumeColor);

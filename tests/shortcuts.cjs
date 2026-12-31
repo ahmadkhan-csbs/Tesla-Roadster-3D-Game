@@ -11,6 +11,8 @@ const ctx = {
     isDraggingPhoto: true,
     togglePhotoStudio() { ctx.state.photoMode = !ctx.state.photoMode; }
 };
+const mouse = html.indexOf("let slowMoToggled");
+vm.runInNewContext(html.slice(mouse, html.indexOf("window.addEventListener('contextmenu'", mouse)), ctx);
 const start = html.indexOf("const heldDrivingKeys");
 vm.runInNewContext(html.slice(start, html.indexOf('function bindTouchButton', start)), ctx);
 function press(code, opts = {}) {
@@ -49,3 +51,29 @@ for (const [a, b, action] of [['KeyW', 'ArrowUp', 'up'], ['KeyA', 'ArrowLeft', '
     handlers.keyup({code: b});
     assert.equal(ctx.keys[action], false);
 }
+
+// The persistent X toggle and temporary right mouse hold must not cancel each other.
+press('KeyX');
+handlers.mouseup({button: 0});
+assert.equal(ctx.state.slowMo, true);
+handlers.mousedown({button: 2});
+handlers.mouseup({button: 2});
+assert.equal(ctx.state.slowMo, true);
+press('KeyX');
+assert.equal(ctx.state.slowMo, false);
+handlers.mousedown({button: 2});
+handlers.mouseup({button: 0});
+assert.equal(ctx.state.slowMo, true);
+handlers.mouseup({button: 2});
+assert.equal(ctx.state.slowMo, false);
+handlers.mousedown({button: 2});
+press('KeyX');
+handlers.mouseup({button: 2});
+assert.equal(ctx.state.slowMo, true);
+handlers.blur();
+assert.equal(ctx.state.slowMo, false);
+ctx.isDraggingPhoto = true;
+handlers.mouseup({button: 2});
+assert.equal(ctx.isDraggingPhoto, true);
+handlers.mouseup({button: 0});
+assert.equal(ctx.isDraggingPhoto, false);
