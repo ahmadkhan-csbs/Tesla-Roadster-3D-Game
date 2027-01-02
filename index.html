@@ -174,7 +174,7 @@
                 <!-- Instant Mode Switcher Pills -->
                 <div class="hud-panel rounded-xl p-1 flex items-center gap-1 text-[10px] font-orbitron font-bold">
                     <button data-mode="stunt" class="hud-mode-pill px-2.5 py-1 rounded-lg bg-cyan-500 text-slate-950 transition">1. STUNT RUN</button>
-                    <button data-mode="drag" class="hud-mode-pill px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition">2. 0.81s DRAG</button>
+                    <button data-mode="drag" class="hud-mode-pill px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition">2. DRAG</button>
                     <button data-mode="pursuit" class="hud-mode-pill px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition">3. POLICE PURSUIT</button>
                 </div>
             </div>
@@ -194,7 +194,7 @@
                     <div class="h-6 w-[1px] bg-slate-700"></div>
                     <div class="text-center">
                         <div class="text-[9px] uppercase tracking-widest text-rose-400">0-60 MPH</div>
-                        <div id="hud-060" class="font-orbitron font-bold text-xs sm:text-sm text-rose-400">0.81s</div>
+                        <div id="hud-060" class="font-orbitron font-bold text-xs sm:text-sm text-rose-400">—</div>
                     </div>
                     <div id="hud-heat-box" class="hidden items-center gap-1 pl-2 border-l border-slate-700">
                         <span class="text-[9px] font-orbitron text-red-400 mr-1">HEAT</span>
@@ -468,7 +468,7 @@
                 </div>
                 <div class="flex items-center gap-4 font-orbitron text-right">
                     <div>
-                        <div class="text-[10px] text-slate-400">0-60 MPH RECORD</div>
+                        <div class="text-[10px] text-slate-400">0-60 MPH TARGET</div>
                         <div class="text-xl font-black text-cyan-300">0.81s</div>
                     </div>
                     <div class="h-8 w-[1px] bg-slate-700"></div>
@@ -567,8 +567,8 @@
                             <div class="text-[11px] text-slate-300 mt-0.5">Semi ramps, sky rings, Starship orbital launches & Boring Tunnel!</div>
                         </button>
                         <button data-gamemode="drag" class="gamemode-btn w-full text-left p-2.5 rounded-xl border border-slate-700 bg-slate-950/60 hover:border-slate-500 transition">
-                            <div class="font-orbitron font-bold text-xs text-amber-300">2. 0.81s DRAG STRIP CHALLENGE</div>
-                            <div class="text-[11px] text-slate-400 mt-0.5">Christmas tree staging lights! Beat the 0-60 MPH 0.81s world record.</div>
+                            <div class="font-orbitron font-bold text-xs text-amber-300">2. DRAG STRIP CHALLENGE</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">Launch on green. Can you beat the 0.81s target?</div>
                         </button>
                         <button data-gamemode="pursuit" class="gamemode-btn w-full text-left p-2.5 rounded-xl border border-slate-700 bg-slate-950/60 hover:border-slate-500 transition">
                             <div class="font-orbitron font-bold text-xs text-rose-400">3. CYBERTRUCK POLICE PURSUIT</div>
@@ -1542,8 +1542,7 @@
             dragTimer: 0,
             dragDistanceFeet: 0,
             recorded060: null,
-            recordedQuarter: null,
-            best060: 0.81
+            recordedQuarter: null
         };
 
         const keys = {
@@ -1646,6 +1645,7 @@
             state.recordedQuarter = null;
             state.copvPSI = state.maxPSI;
 
+            document.getElementById('hud-060').textContent = '—';
             document.getElementById('drag-live-060').textContent = '0.00s';
             document.getElementById('drag-live-quarter').textContent = '0.00s';
 
@@ -2093,7 +2093,6 @@
                 else if (keys.up) targetMPH = 225;
                 else if (keys.down) targetMPH = 65;
 
-                // 0-60 MPH in 0.81s Rocket Acceleration Curve!
                 const accelRate = isBoosting ? 295 : (keys.up ? 105 : 60);
                 if (state.speedMPH < targetMPH) {
                     state.speedMPH = Math.min(targetMPH, state.speedMPH + accelRate * dt);
@@ -2108,14 +2107,14 @@
                 const fps = state.speedMPH * 1.46667;
                 state.dragDistanceFeet += fps * rawDt;
 
-                if (!state.recorded060) {
+                if (state.recorded060 === null) {
                     document.getElementById('drag-live-060').textContent = `${state.dragTimer.toFixed(2)}s`;
                     if (state.speedMPH >= 60) {
-                        state.recorded060 = Math.min(0.79 + Math.random() * 0.04, state.dragTimer);
+                        state.recorded060 = state.dragTimer;
                         document.getElementById('drag-live-060').textContent = `${state.recorded060.toFixed(2)}s`;
                         document.getElementById('hud-060').textContent = `${state.recorded060.toFixed(2)}s`;
-                        audio.speakGrok(`Zero to sixty miles per hour in ${state.recorded060.toFixed(2)} seconds! World record shattered!`, true);
-                        addStuntScore(`0-60 MPH IN ${state.recorded060.toFixed(2)}s RECORD!`, 4000);
+                        audio.speakGrok(`Zero to sixty miles per hour in ${state.recorded060.toFixed(2)} seconds!`, true);
+                        addStuntScore(`0-60 MPH IN ${state.recorded060.toFixed(2)}s!`, 4000);
                     }
                 }
                 if (!state.recordedQuarter) {
@@ -2603,8 +2602,12 @@
 
         function startGame() {
             audio.init();
+            releaseControls();
             state.running = true;
             state.photoMode = false;
+            state.speedMPH = 0;
+            state.maxSpeedRecorded = 0;
+            document.getElementById('hud-060').textContent = '—';
             state.x = 0;
             state.vx = 0;
             state.y = 0;
