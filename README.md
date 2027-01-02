@@ -19,6 +19,12 @@ A fan-made Three.js driving game with four cameras, mid-air stunts and changing 
 | Change environment or weather | N or V |
 | Toggle sound | M |
 
+## Drag strip timing
+
+The 0–60 MPH timer starts at the green light, so waiting to accelerate counts toward your time. It stops on the first game update at or above 60 MPH. The 0.81 second target is a challenge. Each run records its own time.
+
+Run `node tests/drag-timing.cjs`, `node tests/countdown.cjs` and `node tests/shortcuts.cjs` to check the timers and controls without a browser.
+
 ## Run locally
 
 From the repository root, start a static server.
